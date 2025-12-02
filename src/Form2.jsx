@@ -5,6 +5,8 @@ import bcrypt from "bcryptjs";
 const Register = () => {
     const navigate = useNavigate();
 
+
+    const [email, setEmail] = useState(false)
     const [data, setData] = useState({
         name: "",
         username: "",
@@ -24,8 +26,18 @@ const Register = () => {
         setData({ ...data, [name]: value });
     }
 
+    function emailCheck() {
+        const exists = users.some((e) => e.email === data.email);
+        setEmail(exists)
+
+    }
+
     async function handleSubmit(e) {
         e.preventDefault();
+        if (emailCheck()) {
+            alert("email already exists")
+            return
+        }
 
         // Hash password using bcryptjs
         const hashedPassword = await bcrypt.hash(data.password, 10);
@@ -83,10 +95,16 @@ const Register = () => {
                     placeholder="Email"
                     value={data.email}
                     onChange={handleChange}
+                    onBlur={emailCheck}
                     required
                 />
                 <br /><br />
-
+                {
+                    email && (
+                        <span style={{ color: "red" }}>This email already exists</span>
+                    )
+                }
+                <br />
                 <input
                     type="tel"
                     name="phone"
